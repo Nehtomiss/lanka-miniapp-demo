@@ -201,7 +201,7 @@ function filtered(){
 function render(){
   const all=filtered(),items=all.slice(0,shown);
   $("#budgetVal").textContent="до "+budget+" $";
-  if(!all.length){$("#list").innerHTML='<div class="empty">Ничего не найдено. Измените город или бюджет.</div>';bottom();return;}
+  if(!all.length){$("#list").innerHTML='<div class="empty">Ничего не найдено.<br><br><button class="btn" style="max-width:220px;margin:0 auto" onclick="resetAll()">Сбросить фильтры</button></div>';bottom();return;}
   $("#list").innerHTML=items.map(h=>`
     <div class="card">
       <div class="cover">
@@ -283,6 +283,10 @@ function openCompare(){
     onclick="cmp.clear();render();document.getElementById('sheet').classList.remove('on')">Очистить</button>`;
   $("#sheet").classList.add("on");
 }
+function resetAll(){city="Все";budget=150;query="";sort="asc";shown=6;
+  $("#q").value="";$("#budget").value=150;
+  $("#sortAsc").classList.add("on");$("#sortDesc").classList.remove("on");
+  chips();render();}
 let t;
 function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");
   clearTimeout(t);t=setTimeout(()=>el.classList.remove("on"),1500);}
