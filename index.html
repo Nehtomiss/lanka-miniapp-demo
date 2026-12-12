@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f8f3ec">
+<meta name="description" content="Дома и виллы Шри-Ланки — демонстрационный каталог">
 <title>Lanka — дома и виллы</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +77,8 @@ input[type=range]{width:100%;margin-top:8px;accent-color:var(--terra)}
   box-shadow:var(--shadow);opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
 .card.show{opacity:1;transform:none}
 .cover{position:relative;height:190px;background:#ece4d8;overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,opacity .35s;opacity:0}
+.cover img.ready{opacity:1}
 .card:active .cover img{transform:scale(1.03)}
 .badge{position:absolute;left:12px;bottom:12px;background:rgba(255,253,250,.96);
   padding:6px 11px;border-radius:10px;font-weight:700;font-size:14px}
@@ -123,7 +126,7 @@ input[type=range]{width:100%;margin-top:8px;accent-color:var(--terra)}
 <body>
 
 <div class="hero">
-  <img src="https://picsum.photos/seed/lankahero/1000/700" alt="">
+  <img src="https://picsum.photos/seed/lankahero/800/560" alt="">
   <div class="in">
     <div class="eyebrow">Шри-Ланка</div>
     <h1>Дома, где<br>живёт океан</h1>
@@ -179,12 +182,12 @@ const DEST=[{c:"Мирисса",s:"mirissa"},{c:"Велигама",s:"weligama"}
 let city="Все",budget=150,sort="asc",query="",fav=new Set(),cmp=new Set(),shown=6;
 
 const $=s=>document.querySelector(s);
-const photo=(h,i=0)=>`https://picsum.photos/seed/lanka${h.id}x${i}/900/600`;
+const photo=(h,i=0)=>`https://picsum.photos/seed/lanka${h.id}x${i}/640/430`;
 const fmt=n=>n+" $";
 
 function dests(){
   $("#dests").innerHTML=DEST.map(d=>`<div class="dest" data-city="${d.c}">
-    <img src="https://picsum.photos/seed/${d.s}9/300/400" alt=""><span>${d.c}</span></div>`).join("");
+    <img src="https://picsum.photos/seed/${d.s}9/260/340" alt="" loading="lazy" decoding="async"><span>${d.c}</span></div>`).join("");
   document.querySelectorAll(".dest").forEach(el=>el.onclick=()=>{city=el.dataset.city;chips();render();
     window.scrollTo({top:380,behavior:"smooth"});});
 }
@@ -205,7 +208,8 @@ function render(){
   $("#list").innerHTML=items.map(h=>`
     <div class="card">
       <div class="cover">
-        <img src="${photo(h)}" alt="" loading="lazy">
+        <img src="${photo(h)}" alt="" loading="lazy" decoding="async"
+             onload="this.classList.add('ready')" onerror="imgFallback(this)">
         <button class="fav ${fav.has(h.id)?'on':''}" data-fav="${h.id}" aria-label="В избранное">
           <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/></svg>
         </button>
@@ -227,11 +231,14 @@ function render(){
     </div>`).join("")+
     (all.length>shown?`<button class="btn" id="more" style="padding:13px">Показать ещё (${all.length-shown})</button>`:"");
   document.querySelectorAll("[data-fav]").forEach(el=>el.onclick=e=>{e.stopPropagation();
-    const id=+el.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);render();});
+    const id=+el.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);
+    saveFav();haptic("ok");render();});
   document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>openHouse(+el.dataset.open));
   document.querySelectorAll("[data-cmp]").forEach(el=>el.onclick=()=>{const id=+el.dataset.cmp;
-    if(cmp.has(id))cmp.delete(id);else{if(cmp.size>=3){toast("Можно сравнить не больше трёх домов");return;}cmp.add(id);}render();});
+    if(cmp.has(id))cmp.delete(id);else{if(cmp.size>=3){toast("Можно сравнить не больше трёх домов");return;}cmp.add(id);}
+    haptic();render();});
   const more=$("#more");if(more)more.onclick=()=>{shown+=6;render();};
+  setTimeout(()=>document.querySelectorAll(".cover img").forEach(i=>i.classList.add("ready")),1200);
   observe();bottom();
 }
 function observe(){
@@ -300,8 +307,30 @@ $("#btnCmp").onclick=openCompare;
 $("#allDest").onclick=e=>{e.preventDefault();city="Все";chips();render();};
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")e.currentTarget.classList.remove("on");};
 
+function haptic(kind){
+  try{
+    const h=Telegram.WebApp.HapticFeedback;
+    if(!h) return;
+    if(kind==="ok") h.notificationOccurred("success");
+    else h.impactOccurred("light");
+  }catch(e){}
+}
+function saveFav(){
+  try{ localStorage.setItem("lanka_fav", JSON.stringify([...fav])); }catch(e){}
+}
+function loadFav(){
+  try{
+    const raw=localStorage.getItem("lanka_fav");
+    if(raw) JSON.parse(raw).forEach(x=>fav.add(x));
+  }catch(e){}
+}
+function imgFallback(el){
+  el.style.display="none";
+  el.parentElement.classList.add("skel");
+}
+
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-dests();chips();render();
+dests();chips();loadFav();render();
 </script>
 </body>
 </html>
