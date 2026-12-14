@@ -182,7 +182,7 @@ const DEST=[{c:"Мирисса",s:"mirissa"},{c:"Велигама",s:"weligama"}
 let city="Все",budget=150,sort="asc",query="",fav=new Set(),cmp=new Set(),shown=6;
 
 const $=s=>document.querySelector(s);
-const photo=(h,i=0)=>`https://picsum.photos/seed/lanka${h.id}x${i}/640/430`;
+const photo=(h)=>`https://picsum.photos/seed/lanka${h.id}/640/430`;
 const fmt=n=>n+" $";
 
 function dests(){
@@ -253,7 +253,7 @@ function bottom(){
 function openHouse(id){
   const h=HOUSES.find(x=>x.id===id);
   $("#panel").innerHTML=`
-    <div class="strip">${[0,1,2].map(i=>`<img src="${photo(h,i)}" alt="">`).join("")}</div>
+    <div class="hero"><img src="${photo(h)}" alt="" loading="lazy" decoding="async"></div>
     <h2>${h.type}</h2>
     <div class="meta">${h.city} · ${fmt(h.price)} / сутки</div>
     <div class="facts" style="margin:10px 0">
