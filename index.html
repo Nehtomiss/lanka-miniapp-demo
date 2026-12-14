@@ -126,7 +126,7 @@ input[type=range]{width:100%;margin-top:8px;accent-color:var(--terra)}
 <body>
 
 <div class="hero">
-  <img src="https://picsum.photos/seed/lankahero/800/560" alt="">
+  <img src="img/hero.jpg" alt="">
   <div class="in">
     <div class="eyebrow">Шри-Ланка</div>
     <h1>Дома, где<br>живёт океан</h1>
@@ -182,12 +182,12 @@ const DEST=[{c:"Мирисса",s:"mirissa"},{c:"Велигама",s:"weligama"}
 let city="Все",budget=150,sort="asc",query="",fav=new Set(),cmp=new Set(),shown=6;
 
 const $=s=>document.querySelector(s);
-const photo=(h)=>`https://picsum.photos/seed/lanka${h.id}/640/430`;
+const photo=(h)=>`img/h${((h.id - 1) % 8) + 1}.jpg`;
 const fmt=n=>n+" $";
 
 function dests(){
   $("#dests").innerHTML=DEST.map(d=>`<div class="dest" data-city="${d.c}">
-    <img src="https://picsum.photos/seed/${d.s}9/260/340" alt="" loading="lazy" decoding="async"><span>${d.c}</span></div>`).join("");
+    <img src="img/h${(DEST.indexOf(d) % 8) + 1}.jpg" alt="" loading="lazy" decoding="async"><span>${d.c}</span></div>`).join("");
   document.querySelectorAll(".dest").forEach(el=>el.onclick=()=>{city=el.dataset.city;chips();render();
     window.scrollTo({top:380,behavior:"smooth"});});
 }
